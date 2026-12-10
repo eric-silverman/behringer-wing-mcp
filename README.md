@@ -23,6 +23,19 @@ operations:
 - read and write channel EQ, gate, compressor, and filter for default plugin models
 - read or write a raw OSC address as an escape hatch
 
+The setup tools add a reviewable way to configure a desk before a show:
+
+- browse the full WING parameter tree with types, ranges and choices
+- plan a batch of changes as `path = value` lines, checked against the
+  parameter list and the live desk, without writing anything
+- apply a plan with read-back of every value, a stop if the desk changed since
+  the preview, and an automatic undo plan
+- save snapshots of the desk to disk, compare them (or one against the live
+  desk), and build a plan that restores one
+- trace a channel from its input socket to its sends and outputs, or a bus back
+  to the channels that feed it
+- a `setup_from_rider` prompt and a `wing://glossary` resource for agents
+
 Typed EQ band, gate threshold, compressor, and TILT writes target the console
 default models (`STD`, `GATE`, `COMP`/`EXP`, `TILT`). Other plugin models stay on
 `osc_get` / `osc_set`.
@@ -138,6 +151,7 @@ Windows example path:
 | `WING_PORT` | no | `2223` | OSC UDP port. |
 | `WING_TIMEOUT_MS` | no | `1500` | Timeout for one OSC request/response. |
 | `WING_READ_ONLY` | no | `false` | Set to `true`, `1`, `yes`, or `on` to block write tools. |
+| `WING_SNAPSHOT_DIR` | no | `~/.behringer-wing-mcp/snapshots` | Where `desk_snapshot` saves files. |
 
 ## Tools
 
@@ -162,6 +176,17 @@ Windows example path:
 | `set_flt` | Set channel HPF/LPF/TILT. Find first when named. |
 | `osc_get` | Read any raw OSC address. |
 | `osc_set` | Write any raw OSC address, then read it back. |
+| `parameters_list` | Browse the parameter tree under a node, with types, ranges and choices. |
+| `setup_preview` | Check `path = value` lines and read current values. Writes nothing; returns a plan id. |
+| `setup_apply` | Apply a plan: drift check, ordered writes with read-back, undo plan. |
+| `desk_snapshot` | Save the desk's settings (strips and I/O by default) to a named file. |
+| `desk_snapshot_list` | List saved snapshots. |
+| `desk_compare` | Diff two snapshots, or one against the live desk. |
+| `desk_restore_preview` | Plan the changes that put the desk back to a snapshot. |
+| `signal_trace` | Follow a ch/aux from socket to sends and splits, or a bus/main/mtx back to its sources and out to outputs. |
+
+Prompt: `setup_from_rider` (rider text, optional notes). Resource:
+`wing://glossary` (setup syntax, common paths, recipes, safety rules).
 
 Supported typed strip kinds:
 
@@ -200,6 +225,45 @@ for a fresh find before a write.
 `set_bus_send` writes `/<source>/<index>/send/<bus>/lvl` and accepts source
 kinds `ch`, `aux`, and `bus`. When `enabled` is provided, it also writes the
 send `on` state. Like every write helper, it is blocked by `WING_READ_ONLY=true`.
+
+## Setting up a desk
+
+The setup tools follow a preview, review, apply loop so an operator sees every
+change before it reaches the console.
+
+```text
+desk_snapshot name="before soundcheck"
+
+setup_preview title="drums" lines='''
+/ch/{1..4}/in/conn/grp = A
+/ch/1/in/conn/in = 1
+/ch/1/name = "Kick In"
+/ch/1/col = 3
+/ch/1/flt/lc = on
+/ch/1/flt/lcf = 40
+/ch/{1..4}/send/5/mode = PRE   # drummer IEM on bus 5
+/ch/{1..4}/send/5/on = 1
+'''
+
+setup_apply plan_id="plan-1"
+```
+
+- Every path is checked against the WING parameter list (`schema/`), and every
+  value against its type, range or choices. Paths may use `{1..8}` and `{1,3}`.
+- The preview reads the current value of each path and marks what will change.
+- `setup_apply` re-reads first and stops if someone changed the desk since the
+  preview (`force=true` overrides). It writes in line order, reads each value
+  back, and reports `ok`, `mismatch` or `error` per path.
+- Each apply returns an undo plan id that puts the previous values back.
+- Plans live in memory until the server restarts.
+
+Snapshots are JSON files on the computer running the server, not scenes in the
+console's library. Capture uses WING node data (one request per strip), with a
+leaf-by-leaf fallback. Store a scene on the console as well.
+
+`signal_trace` lists the outputs fed from a bus, main or matrix group with the
+group's raw signal number. How stereo strips map to signal numbers has not been
+checked on a console yet, so confirm on the routing screen.
 
 ## Raw OSC examples
 
@@ -248,7 +312,14 @@ npx @modelcontextprotocol/inspector node dist/index.js
 src/index.ts       MCP server and tool definitions
 src/osc.ts         Minimal OSC encoder/decoder and UDP client
 src/wing.ts        WING address helpers and typed operations
-src/*.test.ts      Offline tests for OSC and address helpers
+src/schema.ts      WING parameter list: lookup, value checks, read-back matching
+src/plan.ts        Setup lines, preview, apply with read-back, undo
+src/nodedump.ts    Parser for WING node data (the reply to "*")
+src/snapshot.ts    Snapshot capture, files, and diff
+src/trace.ts       signal_trace
+src/guide.ts       Glossary resource and setup_from_rider prompt
+src/*.test.ts      Offline tests (setup.test.ts uses an in-memory fake WING)
+schema/            Vendored parameter definitions; see schema/README.md
 ```
 
 ## References
@@ -256,7 +327,9 @@ src/*.test.ts      Offline tests for OSC and address helpers
 - [Behringer WING product page](https://www.behringer.com/wing)
 - [Behringer WING Rack documentation list](https://www.behringer.com/wing/wing-rack)
 - [Patrick-Gilles Maillot WING remote-control resources](https://sites.google.com/site/patrickmaillot/wing)
-- [Bitfocus Companion Behringer WING module](https://github.com/bitfocus/companion-module-behringer-wing)
+- [Bitfocus Companion Behringer WING module](https://github.com/bitfocus/companion-module-behringer-wing) (source of `schema/`)
+- [libwing](https://github.com/dannyfiresnake/libwing) (origin of the parameter map)
+- [Magical Mixing MCP](https://github.com/matiasbarrios/magical-mixing-mcp) (the X32/X Air server whose preview/apply and snapshot workflow inspired the setup tools)
 
 ## License
 

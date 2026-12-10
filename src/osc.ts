@@ -169,6 +169,24 @@ export class OscClient {
 
   /** GET: send bare address, await the console's reply for that address. */
   get(address: string): Promise<OscMessage> {
+    return this.request(address, []);
+  }
+
+  /**
+   * Node data: send the string "*" to a node address. The console replies on the
+   * same address with one string of the node's settable leaves, for example
+   * `on=1,mdl=STD,...` ("WING Remote Protocols", node data section).
+   */
+  async getNodeData(address: string): Promise<string> {
+    const msg = await this.request(address, ["*"], "s");
+    const arg = msg.args[0];
+    if (arg?.type !== "s") {
+      throw new Error(`Expected node data string from ${address}, got ${msg.args.map((a) => a.type).join("") || "no args"}`);
+    }
+    return String(arg.value);
+  }
+
+  private request(address: string, args: OscArg[], forceType?: "i" | "f" | "s"): Promise<OscMessage> {
     return new Promise((resolve, reject) => {
       const removeWaiter = (timer: ReturnType<typeof setTimeout>) => {
         const waiters = this.pending.get(address);
@@ -189,7 +207,7 @@ export class OscClient {
 
       let packet: Buffer;
       try {
-        packet = encode(address);
+        packet = encode(address, args, forceType);
       } catch (err) {
         clearTimeout(timer);
         removeWaiter(timer);
