@@ -1,7 +1,7 @@
 {
   "name": "behringer-wing-mcp",
-  "version": "0.1.0",
-  "description": "Model Context Protocol server for Behringer WING digital mixers over OSC/UDP.",
+  "version": "0.2.0",
+  "description": "Model Context Protocol server for Behringer WING digital mixers over OSC/UDP: control, previewed setup with read-back, snapshots and signal trace.",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
@@ -9,9 +9,12 @@
     "wing-mcp": "dist/index.js"
   },
   "files": [
-    "dist/index.js",
-    "dist/osc.js",
-    "dist/wing.js",
+    "dist/*.js",
+    "!dist/*.test.js",
+    "schema/wing-definitions.jsonl.gz",
+    "schema/overlay.json",
+    "schema/model-leaves.json",
+    "schema/README.md",
     "README.md",
     "LICENSE"
   ],

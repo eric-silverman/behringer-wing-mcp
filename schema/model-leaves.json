@@ -1,0 +1,573 @@
+{
+ "note": "Leaves of the console's default plugin models (STD EQ, GATE, COMP). The libwing dump leaves model-specific leaves out. Entries are only added where the dump and overlay.json have no definition.",
+ "definitions": [
+  {
+   "path": "/ch/{1..40}/eq/lg",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/lf",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/lq",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/1g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/1f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/1q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/2g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/2f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/2q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/3g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/3f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/3q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/4g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/4f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/4q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/hg",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/hf",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/eq/hq",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/lg",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/lf",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/lq",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/1g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/1f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/1q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/2g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/2f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/2q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/3g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/3f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/3q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/4g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/4f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/4q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/hg",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/hf",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/aux/{1..8}/eq/hq",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/lg",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/lf",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/lq",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/1g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/1f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/1q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/2g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/2f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/2q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/3g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/3f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/3q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/4g",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/4f",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/4q",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/hg",
+   "type": "linear",
+   "min": -15,
+   "max": 15,
+   "steps": 301,
+   "unit": "dB",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/hf",
+   "type": "log",
+   "min": 20,
+   "max": 20000.002,
+   "steps": 961,
+   "unit": "Hz",
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/bus/{1..16}/eq/hq",
+   "type": "log",
+   "min": 0.442,
+   "max": 10,
+   "steps": 181,
+   "source": "Same leaves and ranges as the console-probed /main and /mtx STD EQ entries in overlay.json; the existing typed set_eq tool writes these leaves on ch/aux/bus"
+  },
+  {
+   "path": "/ch/{1..40}/gate/thr",
+   "type": "linear",
+   "min": -80,
+   "max": 0,
+   "unit": "dB",
+   "source": "GATE model leaves written by the typed set_gate tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/ch/{1..40}/gate/range",
+   "type": "linear",
+   "min": 3,
+   "max": 60,
+   "unit": "dB",
+   "source": "GATE model leaves written by the typed set_gate tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/ch/{1..40}/gate/att",
+   "type": "linear",
+   "min": 0,
+   "max": 120,
+   "unit": "ms",
+   "source": "GATE model leaves written by the typed set_gate tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/ch/{1..40}/gate/hld",
+   "type": "linear",
+   "min": 0,
+   "max": 200,
+   "unit": "ms",
+   "source": "GATE model leaves written by the typed set_gate tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/ch/{1..40}/gate/rel",
+   "type": "linear",
+   "min": 4,
+   "max": 4000,
+   "unit": "ms",
+   "source": "GATE model leaves written by the typed set_gate tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/ch/{1..40}/dyn/thr",
+   "type": "linear",
+   "min": -60,
+   "max": 0,
+   "unit": "dB",
+   "source": "COMP/EXP model leaves written by the typed set_dyn tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/ch/{1..40}/dyn/auto",
+   "type": "integer",
+   "min": 0,
+   "max": 1,
+   "source": "COMP/EXP model leaves written by the typed set_dyn tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/bus/{1..16}/dyn/thr",
+   "type": "linear",
+   "min": -60,
+   "max": 0,
+   "unit": "dB",
+   "source": "COMP/EXP model leaves written by the typed set_dyn tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/bus/{1..16}/dyn/auto",
+   "type": "integer",
+   "min": 0,
+   "max": 1,
+   "source": "COMP/EXP model leaves written by the typed set_dyn tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/main/{1..4}/dyn/thr",
+   "type": "linear",
+   "min": -60,
+   "max": 0,
+   "unit": "dB",
+   "source": "COMP/EXP model leaves written by the typed set_dyn tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/main/{1..4}/dyn/auto",
+   "type": "integer",
+   "min": 0,
+   "max": 1,
+   "source": "COMP/EXP model leaves written by the typed set_dyn tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/mtx/{1..8}/dyn/thr",
+   "type": "linear",
+   "min": -60,
+   "max": 0,
+   "unit": "dB",
+   "source": "COMP/EXP model leaves written by the typed set_dyn tool; ranges are that tool's clamps, not probed on a console"
+  },
+  {
+   "path": "/mtx/{1..8}/dyn/auto",
+   "type": "integer",
+   "min": 0,
+   "max": 1,
+   "source": "COMP/EXP model leaves written by the typed set_dyn tool; ranges are that tool's clamps, not probed on a console"
+  }
+ ]
+}

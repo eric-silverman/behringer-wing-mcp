@@ -16,10 +16,29 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { OscClient } from "./osc.js";
-import { Wing, argSummary } from "./wing.js";
+import { Wing, argSummary, WRITE_DID_NOT_STICK_HINT } from "./wing.js";
 import type { BusSendSourceKind, EqBand, StripKind } from "./wing.js";
+import { describeDefinition, loadSchema } from "./schema.js";
+import { PlanStore, applyEntries, buildEntries, findDrift, formatPlan, parseSetupLines, undoLines } from "./plan.js";
+import {
+  SCOPES,
+  type Scope,
+  type Snapshot,
+  capture,
+  diffValues,
+  formatDiff,
+  listSnapshots,
+  loadSnapshot,
+  namesFrom,
+  safeName,
+  saveSnapshot,
+  scopeNodes,
+  snapshotDir,
+} from "./snapshot.js";
+import { type TraceKind, traceStrip } from "./trace.js";
+import { GLOSSARY, riderPrompt } from "./guide.js";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 const host = process.env.WING_HOST;
 if (!host) {
@@ -434,6 +453,300 @@ server.tool(
       return errText(err);
     }
   }
+);
+
+// ---------------------------------------------------------------------------
+// Setup workflow: schema browsing, preview/apply with read-back, snapshots,
+// signal trace. Writes go through a stored plan so the operator can review.
+// ---------------------------------------------------------------------------
+
+const schema = loadSchema();
+const plans = new PlanStore();
+
+function text(t: string) {
+  return { content: [{ type: "text" as const, text: t }] };
+}
+
+server.tool(
+  "parameters_list",
+  "Browse the WING parameter tree. Give a node path (for example /ch/1, /ch/1/eq, /io/in/A/1, /bus/3/send) to see its " +
+    "children with type, range or choices. Use this to find the exact path before writing setup lines. Pass / for the top level.",
+  {
+    path: z.string().startsWith("/"),
+    depth: z.number().int().min(1).max(3).optional().describe("How many levels to expand (default 1)."),
+  },
+  async ({ path, depth }) => {
+    try {
+      const root = path.length > 1 ? path.replace(/\/$/, "") : "/";
+      const def = schema.lookup(root);
+      if (root !== "/" && !def) throw new Error(`${root} is not in the WING parameter list`);
+      if (def && def.type !== "node") return text(`${root}: ${describeDefinition(def)}`);
+      const lines: string[] = [];
+      const walk = (node: string, level: number) => {
+        for (const name of schema.children(node)) {
+          const child = node === "/" ? `/${name}` : `${node}/${name}`;
+          const d = schema.lookup(child)!;
+          lines.push(`${"  ".repeat(level)}${name}: ${describeDefinition(d)}`);
+          if (d.type === "node" && level + 1 < (depth ?? 1)) walk(child, level + 1);
+        }
+      };
+      walk(root, 0);
+      const limit = 400;
+      const out = lines.length > limit ? [...lines.slice(0, limit), `... ${lines.length - limit} more; use a deeper path`] : lines;
+      return text(`${root}\n${out.join("\n")}`);
+    } catch (err) {
+      return errText(err);
+    }
+  }
+);
+
+server.tool(
+  "setup_preview",
+  "Plan a batch of desk changes without writing anything. One change per line: `<path> = <value>` (for example " +
+    '`/ch/1/name = "Kick In"`, `/ch/1/in/conn/grp = A`, `/ch/{1..8}/send/3/mode = PRE`, `/ch/2/fdr = -oo`). ' +
+    "Every path and value is checked against the WING parameter list and the current value is read from the desk. " +
+    "Returns a plan id and each change as current -> target. Show the plan to the operator and call setup_apply only after they agree. " +
+    "Read the wing://glossary resource for syntax and common paths.",
+  {
+    lines: z.string().min(1).describe("Setup lines, newline-separated."),
+    title: z.string().max(80).optional(),
+    allow_unknown: z
+      .boolean()
+      .optional()
+      .describe("Allow paths that are not in the parameter list (leaves of non-default plugin models). They are sent as text."),
+  },
+  async ({ lines, title, allow_unknown }) => {
+    try {
+      const parsed = parseSetupLines(lines);
+      if (parsed.length === 0) throw new Error("no setup lines found");
+      if (parsed.length > 1000) throw new Error(`${parsed.length} changes in one plan; split it into smaller plans (max 1000)`);
+      const { entries, errors } = await buildEntries(osc, schema, parsed, { allowUnknown: allow_unknown });
+      if (errors.length > 0) {
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: `No plan created: ${errors.length} line(s) have problems.\n` + errors.map((e) => `line ${e.line} ${e.path}: ${e.error}`).join("\n"),
+            },
+          ],
+          isError: true,
+        };
+      }
+      const plan = plans.add(entries, { title });
+      return text(`${formatPlan(plan)}\n\nNothing was written. Call setup_apply with plan_id="${plan.id}" after the operator agrees.`);
+    } catch (err) {
+      return errText(err);
+    }
+  }
+);
+
+server.tool(
+  "setup_apply",
+  "Apply a plan from setup_preview (or desk_restore_preview). Only call this after the operator has seen the preview and agreed. " +
+    "First re-reads every path: if anything changed on the desk since the preview, it stops and lists the drift unless force is true. " +
+    "Then writes each change in order, reads it back, and reports ok / mismatch / error per path. Returns an undo plan id.",
+  {
+    plan_id: z.string(),
+    force: z.boolean().optional().describe("Apply even if the desk changed since the preview."),
+  },
+  async ({ plan_id, force }) => {
+    try {
+      await assertWritable();
+      const plan = plans.get(plan_id);
+      if (plan.applied) throw new Error(`${plan_id} was already applied. Preview again to make a fresh plan.`);
+      const drift = await findDrift(osc, plan);
+      if (drift.length > 0 && !force) {
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text:
+                `Not applied: ${drift.length} value(s) changed on the desk since the preview.\n` +
+                drift.map((d) => `${d.path}: previewed ${d.previewed}, now ${d.now}`).join("\n") +
+                "\nPreview again, or apply with force=true if the operator agrees.",
+            },
+          ],
+          isError: true,
+        };
+      }
+      const results = await applyEntries(osc, plan.entries);
+      plan.applied = true;
+      const counts = { ok: 0, unchanged: 0, mismatch: 0, error: 0 };
+      for (const r of results) counts[r.status]++;
+      const undo = undoLines(plan, results);
+      let undoNote = "";
+      if (undo.length > 0) {
+        const built = await buildEntries(osc, schema, undo, { allowUnknown: true });
+        const undoPlan = plans.add(built.entries, { title: `undo ${plan.id}`, undoes: plan.id });
+        undoNote = `\nUndo plan: ${undoPlan.id} (${undoPlan.entries.filter((e) => e.changed).length} change(s)). Apply it with setup_apply to put the previous values back.`;
+      }
+      const problems = results.filter((r) => r.status === "mismatch" || r.status === "error");
+      const body = problems.map((r) =>
+        r.status === "error" ? `ERROR ${r.path} -> ${r.target}: ${r.error}` : `MISMATCH ${r.path}: wanted ${r.target}, desk reads ${r.readBack}`
+      );
+      return {
+        content: [
+          {
+            type: "text" as const,
+            text:
+              `${plan.id} applied: ${counts.ok} ok, ${counts.unchanged} already at target, ${counts.mismatch} mismatch, ${counts.error} error.` +
+              (body.length ? `\n${body.join("\n")}` : "") +
+              (counts.mismatch > 0 ? `\n${WRITE_DID_NOT_STICK_HINT}` : "") +
+              undoNote,
+          },
+        ],
+        isError: problems.length > 0,
+      };
+    } catch (err) {
+      return errText(err);
+    }
+  }
+);
+
+const scopeEnum = z.enum(SCOPES);
+const nodeList = z
+  .array(z.string().startsWith("/"))
+  .optional()
+  .describe("Specific node paths instead of scopes, for example [\"/ch/1\", \"/bus/3\", \"/io/in/A\"].");
+
+function resolveNodes(scopes?: Scope[], nodes?: string[]): string[] {
+  if (nodes && nodes.length > 0) return nodes.map((n) => n.replace(/\/$/, ""));
+  return (scopes && scopes.length > 0 ? scopes : (["strips", "io"] as Scope[])).flatMap(scopeNodes);
+}
+
+server.tool(
+  "desk_snapshot",
+  "Capture the desk's current settings (strips and I/O by default) and save them as a named snapshot file on this computer. " +
+    "Take one before any setup work and after it. Snapshots are not console scenes.",
+  {
+    name: z.string().min(1).max(80),
+    scopes: z.array(scopeEnum).optional().describe("strips (ch/aux/bus/main/mtx/dca), io (input sockets and output patching), fx. Default strips + io."),
+    nodes: nodeList,
+    overwrite: z.boolean().optional(),
+  },
+  async ({ name, scopes, nodes, overwrite }) => {
+    try {
+      if (!overwrite && listSnapshots().some((s) => safeName(s.name) === safeName(name))) {
+        throw new Error(`A snapshot named "${name}" exists. Pick another name or set overwrite=true.`);
+      }
+      const targetNodes = resolveNodes(scopes as Scope[] | undefined, nodes);
+      const report = await capture(osc, schema, targetNodes);
+      const snap: Snapshot = {
+        name,
+        takenAt: new Date().toISOString(),
+        host,
+        nodes: targetNodes.filter((n) => !report.failedNodes.includes(n)),
+        values: Object.fromEntries(report.values),
+      };
+      const file = saveSnapshot(snap);
+      const notes = [
+        report.fallbackNodes.length ? `Read leaf by leaf (no node data): ${report.fallbackNodes.join(", ")}` : "",
+        report.failedNodes.length ? `Did not answer, skipped: ${report.failedNodes.join(", ")}` : "",
+      ].filter(Boolean);
+      return text(`Saved snapshot "${name}": ${report.values.size} values from ${snap.nodes.length} nodes -> ${file}${notes.length ? `\n${notes.join("\n")}` : ""}`);
+    } catch (err) {
+      return errText(err);
+    }
+  }
+);
+
+server.tool("desk_snapshot_list", "List saved snapshots, newest first.", {}, async () => {
+  try {
+    const list = listSnapshots();
+    if (list.length === 0) return text(`No snapshots yet in ${snapshotDir()}.`);
+    return text(list.map((s) => `${s.name}  ${s.takenAt}  ${s.values} values / ${s.nodes} nodes`).join("\n"));
+  } catch (err) {
+    return errText(err);
+  }
+});
+
+server.tool(
+  "desk_compare",
+  "Compare two saved snapshots, or a snapshot against the live desk (leave b out). Lists every value that differs, grouped by strip.",
+  {
+    a: z.string().describe("Snapshot name."),
+    b: z.string().optional().describe("Second snapshot name. Omit to compare against the live desk."),
+    nodes: nodeList,
+  },
+  async ({ a, b, nodes }) => {
+    try {
+      const snapA = loadSnapshot(a);
+      const scope = nodes && nodes.length ? nodes.map((n) => n.replace(/\/$/, "")) : snapA.nodes;
+      const inScope = (path: string) => scope.some((n) => path === n || path.startsWith(`${n}/`));
+      const valuesA = Object.fromEntries(Object.entries(snapA.values).filter(([p]) => inScope(p)));
+      let valuesB: Record<string, string>;
+      let labelB: string;
+      if (b) {
+        valuesB = Object.fromEntries(Object.entries(loadSnapshot(b).values).filter(([p]) => inScope(p)));
+        labelB = `"${b}"`;
+      } else {
+        valuesB = Object.fromEntries((await capture(osc, schema, scope)).values);
+        labelB = "the live desk";
+      }
+      const diffs = diffValues(valuesA, valuesB);
+      return text(formatDiff(diffs, { a: `"${a}"`, b: labelB }, namesFrom(valuesB, valuesA)));
+    } catch (err) {
+      return errText(err);
+    }
+  }
+);
+
+server.tool(
+  "desk_restore_preview",
+  "Build a plan that puts the live desk back to a saved snapshot (only values that differ). Nothing is written; " +
+    "show the plan to the operator and use setup_apply to run it.",
+  { name: z.string(), nodes: nodeList },
+  async ({ name, nodes }) => {
+    try {
+      const snap = loadSnapshot(name);
+      const scope = nodes && nodes.length ? nodes.map((n) => n.replace(/\/$/, "")) : snap.nodes;
+      const inScope = (path: string) => scope.some((n) => path === n || path.startsWith(`${n}/`));
+      const live = (await capture(osc, schema, scope)).values;
+      const lines = diffValues(
+        Object.fromEntries(Object.entries(snap.values).filter(([p]) => inScope(p))),
+        live
+      )
+        .filter((d) => d.a !== undefined && d.b !== undefined)
+        .map((d, i) => ({ line: i + 1, path: d.path, value: schema.lookup(d.path)?.type === "string" ? JSON.stringify(d.a) : d.a! }));
+      if (lines.length === 0) return text(`The desk already matches "${name}" for these nodes.`);
+      const { entries, errors } = await buildEntries(osc, schema, lines, { allowUnknown: true });
+      const plan = plans.add(entries, { title: `restore ${name}` });
+      const errNote = errors.length ? `\n${errors.length} value(s) left out:\n${errors.map((e) => `${e.path}: ${e.error}`).join("\n")}` : "";
+      return text(`${formatPlan(plan)}${errNote}\n\nNothing was written. Call setup_apply with plan_id="${plan.id}" after the operator agrees.`);
+    } catch (err) {
+      return errText(err);
+    }
+  }
+);
+
+server.tool(
+  "signal_trace",
+  "Follow one strip's signal. For ch/aux: source socket (name, gain, phantom), alt source, processing on/off, pan, sends to mains and " +
+    "buses, and outputs patched from the same socket. For bus/main/mtx: which channels feed it, where it goes, and which outputs carry it. Read-only.",
+  {
+    kind: z.enum(["ch", "aux", "bus", "main", "mtx"]),
+    index: z.number().int().min(1),
+  },
+  async ({ kind, index }) => {
+    try {
+      return text(JSON.stringify(await traceStrip(osc, schema, kind as TraceKind, index), null, 1));
+    } catch (err) {
+      return errText(err);
+    }
+  }
+);
+
+server.resource("glossary", "wing://glossary", { mimeType: "text/markdown", description: "WING setup syntax, paths, recipes and safety rules." }, async (uri) => ({
+  contents: [{ uri: uri.href, mimeType: "text/markdown", text: GLOSSARY }],
+}));
+
+server.prompt(
+  "setup_from_rider",
+  "Set up the WING from a band's input list / tech rider, with a snapshot, a reviewed preview, and read-back.",
+  { rider: z.string().describe("The rider or input list text."), notes: z.string().optional().describe("Anything the operator wants to add.") },
+  ({ rider, notes }) => ({
+    messages: [{ role: "user", content: { type: "text", text: riderPrompt(rider, notes) } }],
+  })
 );
 
 async function main() {
